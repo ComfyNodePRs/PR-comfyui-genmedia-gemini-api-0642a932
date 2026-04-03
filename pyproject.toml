@@ -1,0 +1,21 @@
+[project]
+name = "comfyui-genmedia-gemini-api"
+description = "ComfyUI custom nodes for Google GenMedia models (Veo, Imagen, Nano Banana, Gemini, Virtual-try-on, Lyria) with Gemini API key and Vertex AI dual auth support"
+version = "3.0.0"
+license = {file = "LICENSE"} 
+
+dependencies = ["google-api-core==2.24.2", "google-cloud-aiplatform==1.111.0", "google-cloud-storage==2.19.0", "google-genai==1.46.0", "google-generativeai==0.8.5", "moviepy==2.2.1", "opencv-python-headless==4.11.0.86"]
+
+[project.urls]
+Repository = "https://github.com/catnipglitch/comfyui-genmedia-gemini-api"
+#  Used by Comfy Registry https://registry.comfy.org
+Documentation = "https://github.com/catnipglitch/comfyui-genmedia-gemini-api"
+"Bug Tracker" = "https://github.com/catnipglitch/comfyui-genmedia-gemini-api/issues"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.comfy]
+PublisherId = "gushob21"
+DisplayName = "comfyui-google-genmedia-custom-nodes"
+Icon = ""
