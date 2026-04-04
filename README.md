@@ -592,10 +592,10 @@ This node integrates the Gemini 2.5 Flash Image model, designed for high-speed i
 | **temperature** | `FLOAT` | `0.7` | Controls randomness. Higher values are more creative; lower are more deterministic. **Min:** 0.0, **Max:** 1.0. |
 | **top_p** | `FLOAT` | `1.0` | Cumulative probability cutoff for token selection. **Min:** 0.0, **Max:** 1.0. |
 | **top_k** | `INT` | `32` | Limits token selection to the top K most probable tokens. **Min:** 1, **Max:** 64. |
-| **harassment_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for harassment content. |
-| **hate_speech_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for hate speech content. |
-| **sexually_explicit_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for sexually explicit content. |
-| **dangerous_content_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for dangerous content. |
+| ~~**harassment_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for harassment content.~~ **Removed: not supported by current API** |
+| ~~**hate_speech_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for hate speech content.~~ **Removed: not supported by current API** |
+| ~~**sexually_explicit_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for sexually explicit content.~~ **Removed: not supported by current API** |
+| ~~**dangerous_content_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for dangerous content.~~ **Removed: not supported by current API** |
 | **gcp_project_id** | `STRING` | `""` | Manually specify GCP Project ID. If empty, uses environment defaults. |
 | **gcp_region** | `STRING` | `global` | Manually specify GCP Region. Default is `global`. |
 
@@ -618,6 +618,43 @@ This node integrates the Gemini 2.5 Flash Image model, designed for high-speed i
 #### Sample
 ![Sample workflow using Nano Banana node](/workflow-snapshots/nano-banana-i2i.png)
 
+### Gemini 3.1 Flash Image (Nano Banana 2 🍌🍌)
+
+Category: `Google AI/GeminiFlashImage`
+
+This node integrates the Gemini 3.1 Flash Image model (Nano Banana 2), featuring image size control and thinking process support.
+
+#### Required Inputs
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| **model** | `Dropdown` | `GEMINI_31_FLASH_IMAGE` | Selects the Gemini 3.1 Flash Image model. |
+| **prompt** | `STRING` | _"A vivid landscape painting of a futuristic city."_ | Multiline string. The main text description for the image generation. |
+| **aspect_ratio** | `Dropdown` | `16:9` | The aspect ratio of the generated image. Options: `1:1`, `2:3`, `3:2`, `3:4`, `4:1`, `4:3`, `4:5`, `5:4`, `8:1`, `9:16`, `16:9`, `21:9`. |
+| **image_size** | `Dropdown` | `1K` | The output resolution. Options: `512`, `1K`, `2K`, `4K`. |
+| **temperature** | `FLOAT` | `0.7` | Controls randomness. Higher values are more creative; lower are more deterministic. **Min:** 0.0, **Max:** 1.0. |
+| **top_p** | `FLOAT` | `1.0` | Cumulative probability cutoff for token selection. **Min:** 0.0, **Max:** 1.0. |
+| **top_k** | `INT` | `32` | Limits token selection to the top K most probable tokens. **Min:** 1, **Max:** 64. |
+
+#### Optional Inputs
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| **image1** | `IMAGE` | _N/A_ | Primary input image tensor for image editing or reference tasks. |
+| **image2** | `IMAGE` | _N/A_ | Secondary input image tensor. |
+| **image3** | `IMAGE` | _N/A_ | Tertiary input image tensor. |
+| **thinking_level** | `Dropdown` | `minimal` | Controls thinking depth. Options: `minimal` (low latency), `High` (higher quality). |
+| **include_thoughts** | `BOOLEAN` | `False` | If true, returns interim thought images in the response. |
+| **system_instruction** | `STRING` | `""` | Multiline string. System-level instructions to guide the model's behavior. |
+| **gcp_project_id** | `STRING` | `""` | Manually specify GCP Project ID. If empty, uses environment defaults. |
+| **gcp_region** | `STRING` | `global` | Manually specify GCP Region. Default is `global`. |
+
+#### Outputs
+
+| Name | Type | Description |
+| :--- | :--- | :--- |
+| **Generated Image** | `IMAGE` | The generated content as a batch of images (torch tensors). |
+
 ### Gemini 3 Pro Image (Nano Banana Pro 🍌)
 
 Category: `Google AI/GeminiProImage`
@@ -637,10 +674,10 @@ This node integrates the Gemini 3 Pro Image model, designed for high-speed image
 | **temperature** | `FLOAT` | `0.7` | Controls randomness. Higher values are more creative; lower are more deterministic. **Min:** 0.0, **Max:** 1.0. |
 | **top_p** | `FLOAT` | `1.0` | Cumulative probability cutoff for token selection. **Min:** 0.0, **Max:** 1.0. |
 | **top_k** | `INT` | `32` | Limits token selection to the top K most probable tokens. **Min:** 1, **Max:** 64. |
-| **harassment_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for harassment content. |
-| **hate_speech_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for hate speech content. |
-| **sexually_explicit_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for sexually explicit content. |
-| **dangerous_content_threshold**| `Dropdown` | `BLOCK_MEDIUM...` | Safety filter level for dangerous content. |
+| ~~**harassment_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for harassment content.~~ **Removed: not supported by current API** |
+| ~~**hate_speech_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for hate speech content.~~ **Removed: not supported by current API** |
+| ~~**sexually_explicit_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for sexually explicit content.~~ **Removed: not supported by current API** |
+| ~~**dangerous_content_threshold**~~ | ~~`Dropdown`~~ | — | ~~Safety filter level for dangerous content.~~ **Removed: not supported by current API** |
 | **gcp_project_id** | `STRING` | `""` | Manually specify GCP Project ID. If empty, uses environment defaults. |
 | **gcp_region** | `STRING` | `global` | Manually specify GCP Region. Default is `global`. |
 
