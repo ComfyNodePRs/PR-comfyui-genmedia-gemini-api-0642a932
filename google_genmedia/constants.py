@@ -130,3 +130,4 @@ class ThresholdOptions(Enum):
 class Veo3Model(str, Enum):
     VEO_3_1_PREVIEW = "veo-3.1-generate-preview"
     VEO_3_1_FAST_PREVIEW = "veo-3.1-fast-generate-preview"
+    VEO_3_1_LITE_PREVIEW = "veo-3.1-lite-generate-preview"

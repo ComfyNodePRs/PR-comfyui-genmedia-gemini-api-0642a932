@@ -519,7 +519,7 @@ class Veo3ReferenceToVideo:
         return {
             "required": {
                 "model": (
-                    [model.name for model in Veo3Model],
+                    [model.name for model in Veo3Model if model != Veo3Model.VEO_3_1_LITE_PREVIEW],
                     {"default": Veo3Model.VEO_3_1_PREVIEW.name},
                 ),
                 "image1": ("IMAGE",),
