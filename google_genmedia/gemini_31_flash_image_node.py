@@ -23,6 +23,7 @@ from .constants import (
     GEMINI_31_FLASH_IMAGE_ASPECT_RATIO,
     GEMINI_31_FLASH_IMAGE_SIZE,
     GEMINI_31_FLASH_IMAGE_USER_AGENT,
+    MAX_SEED,
     GeminiFlash2ImageModel,
 )
 from .custom_exceptions import APIExecutionError, APIInputError, ConfigurationError
@@ -52,9 +53,18 @@ class Gemini31FlashImage:
                         "default": "A vivid landscape painting of a futuristic city",
                     },
                 ),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": MAX_SEED,
+                        "control_after_generate": True,
+                    },
+                ),
                 "aspect_ratio": (
                     GEMINI_31_FLASH_IMAGE_ASPECT_RATIO,
-                    {"default": "16:9"},
+                    {"default": "auto"},
                 ),
                 "image_size": (
                     GEMINI_31_FLASH_IMAGE_SIZE,
@@ -69,6 +79,10 @@ class Gemini31FlashImage:
                     {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01},
                 ),
                 "top_k": ("INT", {"default": 32, "min": 1, "max": 64}),
+                "output_mode": (
+                    ["IMAGE+TEXT", "IMAGE"],
+                    {"default": "IMAGE+TEXT"},
+                ),
             },
             "optional": {
                 "image1": ("IMAGE",),
@@ -90,25 +104,11 @@ class Gemini31FlashImage:
                         "placeholder": "Optional system instruction for the model",
                     },
                 ),
-                "gcp_project_id": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP project id where Vertex AI API will query Gemini",
-                    },
-                ),
-                "gcp_region": (
-                    "STRING",
-                    {
-                        "default": "global",
-                        "tooltip": "GCP region for Vertex AI API",
-                    },
-                ),
             },
         }
 
-    RETURN_TYPES = ("IMAGE",)
-    RETURN_NAMES = ("Generated Image",)
+    RETURN_TYPES = ("IMAGE", "STRING", "IMAGE")
+    RETURN_NAMES = ("Generated Image", "response_text", "thought_image")
 
     FUNCTION = "generate_and_return_image"
     CATEGORY = "Google AI/GeminiFlashImage"
@@ -116,21 +116,23 @@ class Gemini31FlashImage:
     def generate_and_return_image(
         self,
         model: str,
+        prompt: str,
+        seed: int,
         aspect_ratio: str,
         image_size: str,
-        prompt: str,
         temperature: float,
         top_p: float,
         top_k: int,
-        system_instruction: str,
+        output_mode: str = "IMAGE+TEXT",
         thinking_level: str = "minimal",
         include_thoughts: bool = False,
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
         image3: Optional[torch.Tensor] = None,
+        system_instruction: str = "",
         gcp_project_id: Optional[str] = None,
         gcp_region: Optional[str] = None,
-    ) -> Tuple[torch.Tensor,]:
+    ) -> Tuple[torch.Tensor, str, torch.Tensor]:
         try:
             gemini_flash_image_api = GeminiFlashImageAPI(
                 project_id=gcp_project_id,
@@ -141,7 +143,7 @@ class Gemini31FlashImage:
             raise RuntimeError(
                 f"Gemini 3.1 Flash Image API Configuration Error: {e}"
             ) from e
-        if aspect_ratio not in GEMINI_31_FLASH_IMAGE_ASPECT_RATIO:
+        if aspect_ratio != "auto" and aspect_ratio not in GEMINI_31_FLASH_IMAGE_ASPECT_RATIO:
             raise RuntimeError(
                 f"Invalid aspect ratio: {aspect_ratio}. Valid aspect ratios are: {GEMINI_31_FLASH_IMAGE_ASPECT_RATIO}."
             )
@@ -149,7 +151,7 @@ class Gemini31FlashImage:
         model_id = GeminiFlash2ImageModel[model].value
 
         try:
-            pil_images = gemini_flash_image_api.generate_image(
+            result = gemini_flash_image_api.generate_image(
                 model=model_id,
                 aspect_ratio=aspect_ratio,
                 image_size=image_size,
@@ -158,6 +160,7 @@ class Gemini31FlashImage:
                 top_p=top_p,
                 top_k=top_k,
                 system_instruction=system_instruction,
+                output_mode=output_mode,
                 thinking_level=thinking_level,
                 include_thoughts=include_thoughts,
                 image1=image1,
@@ -173,20 +176,36 @@ class Gemini31FlashImage:
                 f"An unexpected error occurred during image generation: {e}"
             ) from e
 
-        if not pil_images:
+        if not result.images:
             raise RuntimeError(
                 "Gemini API failed to generate images or generated no valid images."
             )
 
         output_tensors: List[torch.Tensor] = []
-        for img in pil_images:
+        for img in result.images:
             img = img.convert("RGB")
             img_np = np.array(img).astype(np.float32) / 255.0
             img_tensor = torch.from_numpy(img_np)[None,]
             output_tensors.append(img_tensor)
-
         batched_images_tensor = torch.cat(output_tensors, dim=0)
-        return (batched_images_tensor,)
+
+        # thought_image output
+        if result.thought_images:
+            thought_tensors: List[torch.Tensor] = []
+            for img in result.thought_images:
+                img = img.convert("RGB")
+                img_np = np.array(img).astype(np.float32) / 255.0
+                img_tensor = torch.from_numpy(img_np)[None,]
+                thought_tensors.append(img_tensor)
+            thought_image_tensor = torch.cat(thought_tensors, dim=0)
+        else:
+            thought_image_tensor = torch.zeros(1, 1, 1, 3)
+
+        response_text = result.response_text
+        if result.thought_text:
+            response_text = result.thought_text + "\n---\n" + response_text
+
+        return (batched_images_tensor, response_text, thought_image_tensor)
 
 
 NODE_CLASS_MAPPINGS = {"Gemini31FlashImage": Gemini31FlashImage}

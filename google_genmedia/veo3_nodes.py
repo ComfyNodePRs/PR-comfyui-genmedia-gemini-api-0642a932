@@ -66,23 +66,11 @@ class Veo3TextToVideoNode:
                         "default": 0,
                         "min": 0,
                         "max": MAX_SEED,
+                        "control_after_generate": True,
                         "tooltip": "0 seed let's Veo API handle randomness. Seed works with enhance_prompt disabled",
                     },
                 ),
-                "gcp_project_id": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP project id where Vertex AI API will query Imagen",
-                    },
-                ),
-                "gcp_region": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP region for Vertex AI API",
-                    },
-                ),
+                "enhance_prompt": ("BOOLEAN", {"default": True}),
             },
         }
 
@@ -223,23 +211,11 @@ class Veo3GcsUriImageToVideoNode:
                         "default": 0,
                         "min": 0,
                         "max": MAX_SEED,
+                        "control_after_generate": True,
                         "tooltip": "0 seed let's Veo API handle randomness. Seed works with enhance_prompt disabled",
                     },
                 ),
-                "gcp_project_id": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP project id where Vertex AI API will query Imagen",
-                    },
-                ),
-                "gcp_region": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP region for Vertex AI API",
-                    },
-                ),
+                "enhance_prompt": ("BOOLEAN", {"default": True}),
             },
         }
 
@@ -383,23 +359,11 @@ class Veo3ImageToVideoNode:
                         "default": 0,
                         "min": 0,
                         "max": MAX_SEED,
+                        "control_after_generate": True,
                         "tooltip": "0 seed let's Veo API handle randomness. Seed works with enhance_prompt disabled",
                     },
                 ),
-                "gcp_project_id": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP project id where Vertex AI API will query Imagen",
-                    },
-                ),
-                "gcp_region": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP region for Vertex AI API",
-                    },
-                ),
+                "enhance_prompt": ("BOOLEAN", {"default": True}),
             },
         }
 
@@ -556,23 +520,11 @@ class Veo3ReferenceToVideo:
                         "default": 0,
                         "min": 0,
                         "max": MAX_SEED,
+                        "control_after_generate": True,
                         "tooltip": "0 seed let's Veo API handle randomness.",
                     },
                 ),
-                "gcp_project_id": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP project id where Vertex AI API will query Veo",
-                    },
-                ),
-                "gcp_region": (
-                    "STRING",
-                    {
-                        "default": "",
-                        "tooltip": "GCP region for Vertex AI API",
-                    },
-                ),
+                "enhance_prompt": ("BOOLEAN", {"default": True}),
             },
         }
 

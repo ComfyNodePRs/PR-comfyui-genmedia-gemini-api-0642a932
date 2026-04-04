@@ -15,6 +15,7 @@
 # This is a preview version of Gemini 2.5 Flash Image custom node
 
 from io import BytesIO
+from dataclasses import dataclass, field
 from typing import List, Optional
 
 import torch
@@ -35,6 +36,16 @@ from .logger import get_node_logger
 from .retry import api_error_retry
 
 logger = get_node_logger(__name__)
+
+
+@dataclass
+class GeminiFlashImageResult:
+    """Result from Gemini Flash Image generation."""
+
+    images: List[Image.Image] = field(default_factory=list)
+    response_text: str = ""
+    thought_images: List[Image.Image] = field(default_factory=list)
+    thought_text: str = ""
 
 
 class GeminiFlashImageAPI(VertexAIClient):
@@ -72,13 +83,14 @@ class GeminiFlashImageAPI(VertexAIClient):
         top_p: float,
         top_k: int,
         system_instruction: str,
+        output_mode: str = "IMAGE+TEXT",
         image_size: Optional[str] = None,
         thinking_level: Optional[str] = None,
         include_thoughts: bool = False,
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
         image3: Optional[torch.Tensor] = None,
-    ) -> List[Image.Image]:
+    ) -> GeminiFlashImageResult:
         """Generates an image using the Gemini Flash Image model.
 
         Args:
@@ -99,7 +111,8 @@ class GeminiFlashImageAPI(VertexAIClient):
             image3: An optional third input image tensor. Defaults to None.
 
         Returns:
-            A list of generated PIL images.
+            A GeminiFlashImageResult containing generated images, response text,
+            thought images, and thought text.
 
         Raises:
             APIInputError: If input parameters are invalid.
@@ -110,16 +123,19 @@ class GeminiFlashImageAPI(VertexAIClient):
         except KeyError:
             pass  # Accept model ID string directly (e.g., from Gemini 3.1 Flash)
 
-        generated_pil_images: List[Image.Image] = []
+        if output_mode == "IMAGE":
+            response_modalities = ["IMAGE"]
+        else:
+            response_modalities = ["TEXT", "IMAGE"]
 
         generate_content_config = types.GenerateContentConfig(
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
             max_output_tokens=GEMINI_25_FLASH_IMAGE_MAX_OUTPUT_TOKEN,
-            response_modalities=["TEXT", "IMAGE"],
+            response_modalities=response_modalities,
             image_config=types.ImageConfig(
-                aspect_ratio=aspect_ratio,
+                **({"aspect_ratio": aspect_ratio} if aspect_ratio and aspect_ratio != "auto" else {}),
                 **({"image_size": image_size} if image_size else {}),
             ),
             system_instruction=system_instruction,
@@ -145,11 +161,23 @@ class GeminiFlashImageAPI(VertexAIClient):
             model=model, contents=contents, config=generate_content_config
         )
 
-        for part in response.candidates[0].content.parts:
-            if part.text is not None:
-                logger.info(f"response is {part.text}")
-            elif part.inline_data is not None:
-                image = Image.open(BytesIO(part.inline_data.data))
-                generated_pil_images.append(image)
+        result = GeminiFlashImageResult()
 
-        return generated_pil_images
+        for part in response.candidates[0].content.parts:
+            is_thought = getattr(part, "thought", False)
+            if is_thought:
+                if part.text is not None:
+                    result.thought_text += part.text + "\n"
+                    logger.info(f"thought text: {part.text[:100]}...")
+                elif part.inline_data is not None:
+                    image = Image.open(BytesIO(part.inline_data.data))
+                    result.thought_images.append(image)
+            else:
+                if part.text is not None:
+                    result.response_text += part.text
+                    logger.info(f"response text: {part.text}")
+                elif part.inline_data is not None:
+                    image = Image.open(BytesIO(part.inline_data.data))
+                    result.images.append(image)
+
+        return result

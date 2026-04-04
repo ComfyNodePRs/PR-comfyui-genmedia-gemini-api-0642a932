@@ -21,6 +21,7 @@ from google.genai import types
 AUDIO_MIME_TYPES = ["audio/mp3", "audio/wav", "audio/mpeg"]
 GEMINI_USER_AGENT = "cloud-solutions/comfyui-gemini-custom-node-v1"
 GEMINI_25_FLASH_IMAGE_ASPECT_RATIO = [
+    "auto",
     "1:1",
     "2:3",
     "3:2",
@@ -37,6 +38,7 @@ GEMINI_25_FLASH_IMAGE_USER_AGENT = (
     "cloud-solutions/comfyui-gemini-25-flash-image-custom-node-v1"
 )
 GEMINI_31_FLASH_IMAGE_ASPECT_RATIO = [
+    "auto",
     "1:1",
     "2:3",
     "3:2",
@@ -56,6 +58,7 @@ GEMINI_31_FLASH_IMAGE_USER_AGENT = (
     "cloud-solutions/comfyui-gemini-31-flash-image-custom-node-v1"
 )
 GEMINI_3_PRO_IMAGE_ASPECT_RATIO = [
+    "auto",
     "1:1",
     "2:3",
     "3:2",

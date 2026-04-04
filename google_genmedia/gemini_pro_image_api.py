@@ -14,6 +14,7 @@
 
 # This is a preview version of Gemini 3 Pro Image custom node
 
+from dataclasses import dataclass, field
 from io import BytesIO
 from typing import List, Optional
 
@@ -35,6 +36,14 @@ from .logger import get_node_logger
 from .retry import api_error_retry
 
 logger = get_node_logger(__name__)
+
+
+@dataclass
+class GeminiProImageResult:
+    """Result from Gemini Pro Image generation."""
+
+    images: List[Image.Image] = field(default_factory=list)
+    response_text: str = ""
 
 
 class GeminiProImageAPI(VertexAIClient):
@@ -68,13 +77,14 @@ class GeminiProImageAPI(VertexAIClient):
         top_p: float,
         top_k: int,
         system_instruction: str,
+        output_mode: str = "IMAGE+TEXT",
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
         image3: Optional[torch.Tensor] = None,
         image4: Optional[torch.Tensor] = None,
         image5: Optional[torch.Tensor] = None,
         image6: Optional[torch.Tensor] = None,
-    ) -> List[Image.Image]:
+    ) -> GeminiProImageResult:
         """Generates an image using the Gemini Pro Image model.
 
         Args:
@@ -100,7 +110,7 @@ class GeminiProImageAPI(VertexAIClient):
             image6: An optional fifth input image tensor. Defaults to None.
 
         Returns:
-            A list of generated PIL images.
+            A GeminiProImageResult containing generated images and response text.
 
         Raises:
             APIInputError: If input parameters are invalid.
@@ -108,16 +118,19 @@ class GeminiProImageAPI(VertexAIClient):
         """
         model = GeminiProImageModel[model]
 
-        generated_pil_images: List[Image.Image] = []
+        if output_mode == "IMAGE":
+            response_modalities = ["IMAGE"]
+        else:
+            response_modalities = ["TEXT", "IMAGE"]
 
         generate_content_config = types.GenerateContentConfig(
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
             max_output_tokens=GEMINI_3_PRO_IMAGE_MAX_OUTPUT_TOKEN,
-            response_modalities=["TEXT", "IMAGE"],
+            response_modalities=response_modalities,
             image_config=types.ImageConfig(
-                aspect_ratio=aspect_ratio,
+                **({"aspect_ratio": aspect_ratio} if aspect_ratio and aspect_ratio != "auto" else {}),
                 image_size=image_size,
                 output_mime_type=output_mime_type,
             ),
@@ -142,11 +155,14 @@ class GeminiProImageAPI(VertexAIClient):
             model=model, contents=contents, config=generate_content_config
         )
 
+        result = GeminiProImageResult()
+
         for part in response.candidates[0].content.parts:
             if part.text is not None:
-                logger.info(f"response is {part.text}")
+                result.response_text += part.text
+                logger.info(f"response text: {part.text}")
             elif part.inline_data is not None:
                 image = Image.open(BytesIO(part.inline_data.data))
-                generated_pil_images.append(image)
+                result.images.append(image)
 
-        return generated_pil_images
+        return result
