@@ -67,10 +67,6 @@ class GeminiProImageAPI(VertexAIClient):
         temperature: float,
         top_p: float,
         top_k: int,
-        hate_speech_threshold: str,
-        harassment_threshold: str,
-        sexually_explicit_threshold: str,
-        dangerous_content_threshold: str,
         system_instruction: str,
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
@@ -126,38 +122,6 @@ class GeminiProImageAPI(VertexAIClient):
                 output_mime_type=output_mime_type,
             ),
             system_instruction=system_instruction,
-            safety_settings=[
-                types.SafetySetting(
-                    category="HARM_CATEGORY_HATE_SPEECH",
-                    threshold=hate_speech_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_DANGEROUS_CONTENT",
-                    threshold=dangerous_content_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                    threshold=sexually_explicit_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_HARASSMENT", threshold=harassment_threshold
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_HATE", threshold=hate_speech_threshold
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_DANGEROUS_CONTENT",
-                    threshold=dangerous_content_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_HARASSMENT",
-                    threshold=harassment_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_SEXUALLY_EXPLICIT",
-                    threshold=sexually_explicit_threshold,
-                ),
-            ],
         )
 
         contents = [types.Part.from_text(text=prompt)]

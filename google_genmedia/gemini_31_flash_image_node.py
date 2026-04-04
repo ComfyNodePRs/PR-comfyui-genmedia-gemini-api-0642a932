@@ -21,9 +21,9 @@ import torch
 
 from .constants import (
     GEMINI_31_FLASH_IMAGE_ASPECT_RATIO,
+    GEMINI_31_FLASH_IMAGE_SIZE,
     GEMINI_31_FLASH_IMAGE_USER_AGENT,
     GeminiFlash2ImageModel,
-    ThresholdOptions,
 )
 from .custom_exceptions import APIExecutionError, APIInputError, ConfigurationError
 from .gemini_flash_image_api import GeminiFlashImageAPI
@@ -56,6 +56,10 @@ class Gemini31FlashImage:
                     GEMINI_31_FLASH_IMAGE_ASPECT_RATIO,
                     {"default": "16:9"},
                 ),
+                "image_size": (
+                    GEMINI_31_FLASH_IMAGE_SIZE,
+                    {"default": "1K"},
+                ),
                 "temperature": (
                     "FLOAT",
                     {"default": 0.7, "min": 0.0, "max": 1.0, "step": 0.01},
@@ -70,22 +74,13 @@ class Gemini31FlashImage:
                 "image1": ("IMAGE",),
                 "image2": ("IMAGE",),
                 "image3": ("IMAGE",),
-                # Safety Settings
-                "harassment_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
+                "thinking_level": (
+                    ["minimal", "High"],
+                    {"default": "minimal"},
                 ),
-                "hate_speech_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
-                ),
-                "sexually_explicit_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
-                ),
-                "dangerous_content_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
+                "include_thoughts": (
+                    "BOOLEAN",
+                    {"default": False},
                 ),
                 "system_instruction": (
                     "STRING",
@@ -122,15 +117,14 @@ class Gemini31FlashImage:
         self,
         model: str,
         aspect_ratio: str,
+        image_size: str,
         prompt: str,
         temperature: float,
         top_p: float,
         top_k: int,
-        hate_speech_threshold: str,
-        harassment_threshold: str,
-        sexually_explicit_threshold: str,
-        dangerous_content_threshold: str,
         system_instruction: str,
+        thinking_level: str = "minimal",
+        include_thoughts: bool = False,
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
         image3: Optional[torch.Tensor] = None,
@@ -158,15 +152,14 @@ class Gemini31FlashImage:
             pil_images = gemini_flash_image_api.generate_image(
                 model=model_id,
                 aspect_ratio=aspect_ratio,
+                image_size=image_size,
                 prompt=prompt,
                 temperature=temperature,
                 top_p=top_p,
                 top_k=top_k,
-                hate_speech_threshold=hate_speech_threshold,
-                harassment_threshold=harassment_threshold,
-                sexually_explicit_threshold=sexually_explicit_threshold,
-                dangerous_content_threshold=dangerous_content_threshold,
                 system_instruction=system_instruction,
+                thinking_level=thinking_level,
+                include_thoughts=include_thoughts,
                 image1=image1,
                 image2=image2,
                 image3=image3,

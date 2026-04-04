@@ -71,11 +71,10 @@ class GeminiFlashImageAPI(VertexAIClient):
         temperature: float,
         top_p: float,
         top_k: int,
-        hate_speech_threshold: str,
-        harassment_threshold: str,
-        sexually_explicit_threshold: str,
-        dangerous_content_threshold: str,
         system_instruction: str,
+        image_size: Optional[str] = None,
+        thinking_level: Optional[str] = None,
+        include_thoughts: bool = False,
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
         image3: Optional[torch.Tensor] = None,
@@ -121,40 +120,13 @@ class GeminiFlashImageAPI(VertexAIClient):
             response_modalities=["TEXT", "IMAGE"],
             image_config=types.ImageConfig(
                 aspect_ratio=aspect_ratio,
+                **({"image_size": image_size} if image_size else {}),
             ),
             system_instruction=system_instruction,
-            safety_settings=[
-                types.SafetySetting(
-                    category="HARM_CATEGORY_HATE_SPEECH",
-                    threshold=hate_speech_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_DANGEROUS_CONTENT",
-                    threshold=dangerous_content_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                    threshold=sexually_explicit_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_HARASSMENT", threshold=harassment_threshold
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_HATE", threshold=hate_speech_threshold
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_DANGEROUS_CONTENT",
-                    threshold=dangerous_content_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_HARASSMENT",
-                    threshold=harassment_threshold,
-                ),
-                types.SafetySetting(
-                    category="HARM_CATEGORY_IMAGE_SEXUALLY_EXPLICIT",
-                    threshold=sexually_explicit_threshold,
-                ),
-            ],
+            **({"thinking_config": types.ThinkingConfig(
+                thinking_level=thinking_level,
+                include_thoughts=include_thoughts,
+            )} if thinking_level else {}),
         )
 
         contents = [types.Part.from_text(text=prompt)]

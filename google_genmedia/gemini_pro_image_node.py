@@ -22,7 +22,6 @@ import torch
 from .constants import (
     GEMINI_3_PRO_IMAGE_ASPECT_RATIO,
     GeminiProImageModel,
-    ThresholdOptions,
 )
 from .custom_exceptions import APIExecutionError, APIInputError, ConfigurationError
 from .gemini_pro_image_api import GeminiProImageAPI
@@ -107,23 +106,6 @@ class Gemini3ProImage:
                 "image4": ("IMAGE",),
                 "image5": ("IMAGE",),
                 "image6": ("IMAGE",),
-                # Safety Settings
-                "harassment_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
-                ),
-                "hate_speech_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
-                ),
-                "sexually_explicit_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
-                ),
-                "dangerous_content_threshold": (
-                    [threshold_option.name for threshold_option in ThresholdOptions],
-                    {"default": ThresholdOptions.BLOCK_MEDIUM_AND_ABOVE.name},
-                ),
                 "system_instruction": (
                     "STRING",
                     {
@@ -165,10 +147,6 @@ class Gemini3ProImage:
         temperature: float,
         top_p: float,
         top_k: int,
-        hate_speech_threshold: str,
-        harassment_threshold: str,
-        sexually_explicit_threshold: str,
-        dangerous_content_threshold: str,
         system_instruction: str,
         image1: Optional[torch.Tensor] = None,
         image2: Optional[torch.Tensor] = None,
@@ -242,10 +220,6 @@ class Gemini3ProImage:
                 temperature=temperature,
                 top_p=top_p,
                 top_k=top_k,
-                hate_speech_threshold=hate_speech_threshold,
-                harassment_threshold=harassment_threshold,
-                sexually_explicit_threshold=sexually_explicit_threshold,
-                dangerous_content_threshold=dangerous_content_threshold,
                 system_instruction=system_instruction,
                 image1=image1,
                 image2=image2,

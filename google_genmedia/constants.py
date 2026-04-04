@@ -41,13 +41,16 @@ GEMINI_31_FLASH_IMAGE_ASPECT_RATIO = [
     "2:3",
     "3:2",
     "3:4",
+    "4:1",
     "4:3",
     "4:5",
     "5:4",
+    "8:1",
     "9:16",
     "16:9",
     "21:9",
 ]
+GEMINI_31_FLASH_IMAGE_SIZE = ["512", "1K", "2K", "4K"]
 GEMINI_31_FLASH_IMAGE_MAX_OUTPUT_TOKEN = 32768
 GEMINI_31_FLASH_IMAGE_USER_AGENT = (
     "cloud-solutions/comfyui-gemini-31-flash-image-custom-node-v1"
