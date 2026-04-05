@@ -1,5 +1,5 @@
 > Based on [GoogleCloudPlatform/comfyui-google-genmedia-custom-nodes](https://github.com/GoogleCloudPlatform/comfyui-google-genmedia-custom-nodes) (Apache 2.0).
-> Added: **Gemini API key authentication** and **Nano Banana 2 (Gemini 3.1 Flash Image)** support.
+> Added: **Gemini API key authentication**, **Nano Banana 2 (Gemini 3.1 Flash Image)**, **Veo 3.1 Lite**, and **Placeholder nodes** for workflow prototyping.
 
 This is not an officially supported Google product. This project is not
 eligible for the [Google Open Source Software Vulnerability Rewards
@@ -18,8 +18,9 @@ Supported models:
 - Imagen4
 - Lyria2
 - Veo2
-- Veo3.1
+- Veo3.1 / Veo3.1 Fast / **Veo3.1 Lite** — NEW
 - Virtual-try-on
+- **Placeholder nodes (🧪)** — NEW: API-free dummy image generation for workflow testing
 
 ## Authentication
 
@@ -412,7 +413,7 @@ Generates videos purely from text prompts using the Google Veo 3.1.
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3 model version. |
+| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3.1 model version. **Options:** `VEO_3_1_PREVIEW`, `VEO_3_1_FAST_PREVIEW`, `VEO_3_1_LITE_PREVIEW`. |
 | **prompt** | `STRING` | _N/A_ | Multiline string. The main text description for the video generation. |
 | **aspect_ratio** | `Dropdown` | `16:9` | The aspect ratio of the generated video. **Options:** `16:9`, `9:16`. |
 | **output_resolution**| `Dropdown` | `720p` | Resolution of the output video. **Options:** `720p`, `1080p`. |
@@ -454,7 +455,7 @@ Generates videos using an image stored on Google Cloud Storage (GCS) as the star
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3 model version. |
+| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3.1 model version. **Options:** `VEO_3_1_PREVIEW`, `VEO_3_1_FAST_PREVIEW`, `VEO_3_1_LITE_PREVIEW`. |
 | **gcsuri** | `STRING` | `""` | The `gs://` URI path to the input image. |
 | **image_format** | `Dropdown` | `PNG` | The format of the input image. **Options:** `PNG`, `JPEG`, `MP4`. |
 | **prompt** | `STRING` | _N/A_ | Multiline string. Text description to guide the animation. |
@@ -496,7 +497,7 @@ Generates videos using a ComfyUI image tensor (passed from another node) as the 
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3 model version. |
+| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3.1 model version. **Options:** `VEO_3_1_PREVIEW`, `VEO_3_1_FAST_PREVIEW`, `VEO_3_1_LITE_PREVIEW`. |
 | **image** | `IMAGE` | _N/A_ | The input image tensor from ComfyUI. |
 | **image_format** | `Dropdown` | `PNG` | Format hint for the API. **Options:** `PNG`, `JPEG`, `MP4`. |
 | **prompt** | `STRING` | _N/A_ | Multiline string. Text description to guide the animation. |
@@ -540,7 +541,7 @@ Generates videos using multiple reference images to guide the style and content.
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3 model version. |
+| **model** | `Dropdown` | `VEO_3_1_PREVIEW` | Select the specific Veo 3.1 model version. **Options:** `VEO_3_1_PREVIEW`, `VEO_3_1_FAST_PREVIEW`, `VEO_3_1_LITE_PREVIEW`. |
 | **image1** | `IMAGE` | _N/A_ | The primary reference image tensor. |
 | **image_format** | `Dropdown` | `PNG` | Format hint for the API. **Options:** `PNG`, `JPEG`. |
 | **prompt** | `STRING` | _N/A_ | Multiline string. Text description to guide the animation. |
@@ -702,6 +703,33 @@ This node integrates the Gemini 3 Pro Image model, designed for high-speed image
 
 #### Sample
 ![Sample workflow using Nano Banana Pro node](/workflow-snapshots/nano-banana-pro.png)
+
+### Placeholder Nodes (🧪)
+
+Category: `Google AI/Placeholder`
+
+Placeholder nodes generate dummy images locally using PIL (Pillow) without calling any API. Each node mirrors the exact same parameters as its corresponding Nano Banana node, so you can swap between real and placeholder nodes in a workflow without breaking connections.
+
+**Use cases:**
+- Rapidly test workflow structure — loops, branches, compositing, resizing — with zero API cost or rate limits
+- Verify output image sizes for different aspect ratio / image size combinations
+- Identify parameter settings at a glance: all parameters are rendered as text overlay on the image
+
+#### Available nodes
+
+| Node | Mirrors | Key difference |
+| :--- | :--- | :--- |
+| **Placeholder: Gemini 2.5 Flash Image (🧪)** | Gemini 2.5 Flash Image | `aspect_ratio` only (base 1024px) |
+| **Placeholder: Gemini 3.1 Flash Image (🧪)** | Gemini 3.1 Flash Image | `aspect_ratio` + `image_size` + `thinking_level` |
+| **Placeholder: Gemini 3 Pro Image (🧪)** | Gemini 3 Pro Image | `aspect_ratio` + `image_size` + `output_mime_type`, up to 6 input images |
+
+#### Outputs
+
+| Name | Type | Description |
+| :--- | :--- | :--- |
+| **Placeholder Image** | `IMAGE` | Dark gray image with gold border, crosshatch pattern, and parameter info overlay. Sized to match the real node's output. |
+| **param_summary** | `STRING` | Human-readable parameter summary (key: value format). |
+| **thought_image** | `IMAGE` | (3.1 Flash only) Dummy 1x1 tensor, matching the real node's output slot. |
 
 ### Virtual Try-On
 
